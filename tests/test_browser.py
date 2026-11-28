@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     page.locator('#spin').click();page.wait_for_timeout(120);p2=pos();page.wait_for_timeout(350);check('auto orbit stops',pos()==p2)
     page.locator('#spin').click();page.locator('[data-view=front]').click();page.wait_for_timeout(100);check('fixed view stops spin',not viewer()['autoRotate'] and viewer()['view']=='front')
     page.locator('#spin').click();page.wait_for_timeout(120);check('spin from fixed view enters orbit',viewer()['view']=='orbit')
-    canvas=page.locator('#gl').bounding_box();page.mouse.click(canvas['x']+canvas['width']-15,canvas['y']+canvas['height']/2);check('manual canvas input stops spin',not viewer()['autoRotate'])
+    canvas=page.locator('#gl').bounding_box();page.mouse.click(canvas['x']+canvas['width']-15,canvas['y']+canvas['height']*.35);check('manual canvas input stops spin',not viewer()['autoRotate'])
     page.locator('#home').click();page.wait_for_timeout(150);p0=pos();page.locator('#plain').click();page.wait_for_timeout(150)
     check('plain hides grid and enables shadow',viewer()['plain'] and not viewer()['gridVisible'] and viewer()['shadowEnabled'] and viewer()['shadowFloorVisible'] and viewer()['lightCastShadow'] and viewer()['clearColor']=='e6e4df')
     check('plain keeps model and camera',pos()==p0 and page.evaluate('ModelingKit.getState()')==initial)

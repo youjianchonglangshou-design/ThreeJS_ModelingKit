@@ -58,6 +58,8 @@
       "left": 0
     },
     "viewer": {
+      "presentation": false,
+      "selectionBoxVisible": false,
       "autoRotate": false,
       "plain": false,
       "view": "orbit",

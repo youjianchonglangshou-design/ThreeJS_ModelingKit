@@ -1,3 +1,14 @@
+# v0.1.0-alpha.5｜成品展示模式（部分驗收／開發預覽）
+
+- 以 alpha.4 覆蓋版為基礎，僅新增右側中央成品展示／返回編輯切換與配套 CSS、JS、測試和文件。預設編輯模式；展示全視窗、收起頂部與右側編輯控制、底部狀態及選取輔助，暫時啟用素面和實體材質，返回時還原原編輯顯示設定，保留選取、模型參數及復原歷史；展示期間仍可旋轉、縮放、重置、截圖、場景切換。展示中的相機操作會保留，非模型修改。
+- TDD：原 alpha.4 先執行新增測試，因缺少展示按鈕而失敗；實作後通過。原回歸背景點擊座標位於新增側邊按鈕，改測未遮擋的背景，未改原測試目的。
+- Python Playwright + Chromium：40 項展示模式及 42 項原操作回歸全數通過，0 JS 例外；使用 renderer 替身，Three.js 幾何／投影／狀態為原實作。截圖與元素量測確認 1703×844、390×844、844×390 展示模式填滿視窗、按鈕皆在畫面內且無外層捲軸；復原編輯後畫布矩形與原版一致。報告 qa/presentation-logic/report.json、qa/logic-only/report.json。
+- Node 核心 13 項與環境搜尋 5 項通過；原 Three.js classic script 棄用提示仍存在。
+- 阻礙：Remote Desktop Commander 所有裝置離線；獨立 Chromium WebGL1、WebGL2 context 探針均為 false。真實模型渲染、陰影與參考圖像素比對未完成，非正式全驗收版。未更新線上 MCP Worker、未操作使用者電腦、未測實機手機或 GitHub Pages。
+- 覆蓋 alpha.4：解壓至 ThreeJS_ModelingKit-main 根目錄。測試腳本可在具備 Python Playwright 的環境以 `python tests/test_presentation.py` 重跑真實 WebGL 驗收；`KIT_LOGIC_ONLY=1` 僅作替代渲染邏輯測試。
+
+---
+
 # v0.1.0-alpha.4｜展示模式更新（部分驗收／開發預覽）
 
 - 變更：右下角工具列加入「自動旋轉」與「場景素面」。預設皆關閉；維持原版網格及相機，素面採椅子參考的暖灰背景與地面陰影設定。旋轉相機而非模型，手動選取、拖曳、固定視角、重置視角會停止；不改 JSON schema 或匯出資料。
