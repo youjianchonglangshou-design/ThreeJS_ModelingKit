@@ -14,11 +14,30 @@ with sync_playwright() as pw:
         html=(base/'index.html').read_text(); scripts=re.findall(r'<script src="([^"]+)"></script>',html); html=re.sub(r'<script src="[^"]+"></script>','',html);html=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>'+ (base/m[1]).read_text()+'</style>',html);page.set_content(html)
         for src in scripts:
             page.add_script_tag(content=(base/src).read_text())
-            if src=='vendor/three.min.js':page.add_script_tag(content='THREE.WebGLRenderer=class{constructor({canvas}){this.canvas=canvas;this.capabilities={isWebGL2:false};this.info={render:{triangles:0}}}setClearColor(){}setPixelRatio(){}setSize(w,h){this.canvas.width=w;this.canvas.height=h;}render(scene,camera){scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);}}')
+            if src=='vendor/three.min.js':page.add_script_tag(content='THREE.WebGLRenderer=class{constructor({canvas}){this.canvas=canvas;this.capabilities={isWebGL2:false};this.info={render:{triangles:0}};this.shadowMap={enabled:false}}setClearColor(v){this.clearColor=new THREE.Color(v)}getClearColor(c){return c.copy(this.clearColor)}setPixelRatio(){}setSize(w,h){this.canvas.width=w;this.canvas.height=h;}render(scene,camera){scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);}}')
     else:page.goto(url)
     page.wait_for_function('window.ModelingKit');page.wait_for_timeout(300)
     if not mock:check('real WebGL triangles',page.evaluate('ModelingKit.getDiagnostics().triangles')>0)
     diag=page.evaluate('ModelingKit.getDiagnostics()');page.screenshot(path=str(qa/'01-table.png'))
+    # New viewer controls are independent of model data and wireframe.
+    initial=page.evaluate('ModelingKit.getState()')
+    check('new buttons default off',page.locator('#spin').count()==1 and page.locator('#plain').count()==1 and page.locator('#spin').get_attribute('aria-pressed')=='false' and page.locator('#plain').get_attribute('aria-pressed')=='false')
+    def viewer():return page.evaluate('ModelingKit.getDiagnostics().viewer')
+    def pos():return page.evaluate("ModelingKit.projectPart('fl')")
+    p0=pos();page.locator('#spin').click();page.wait_for_timeout(750);p1=pos()
+    check('auto orbit moves camera not model',abs(p1[0]-p0[0])+abs(p1[1]-p0[1])>2 and page.evaluate('ModelingKit.getState()')==initial)
+    page.locator('#spin').click();page.wait_for_timeout(120);p2=pos();page.wait_for_timeout(350);check('auto orbit stops',pos()==p2)
+    page.locator('#spin').click();page.locator('[data-view=front]').click();page.wait_for_timeout(100);check('fixed view stops spin',not viewer()['autoRotate'] and viewer()['view']=='front')
+    page.locator('#spin').click();page.wait_for_timeout(120);check('spin from fixed view enters orbit',viewer()['view']=='orbit')
+    canvas=page.locator('#gl').bounding_box();page.mouse.click(canvas['x']+canvas['width']-15,canvas['y']+canvas['height']/2);check('manual canvas input stops spin',not viewer()['autoRotate'])
+    page.locator('#home').click();page.wait_for_timeout(150);p0=pos();page.locator('#plain').click();page.wait_for_timeout(150)
+    check('plain hides grid and enables shadow',viewer()['plain'] and not viewer()['gridVisible'] and viewer()['shadowEnabled'] and viewer()['shadowFloorVisible'] and viewer()['lightCastShadow'] and viewer()['clearColor']=='e6e4df')
+    check('plain keeps model and camera',pos()==p0 and page.evaluate('ModelingKit.getState()')==initial)
+    page.screenshot(path=str(qa/'05-plain.png'))
+    page.locator('#spin').click();page.wait_for_timeout(450);check('plain and spin can coexist',viewer()['plain'] and viewer()['autoRotate'] and pos()!=p0);page.locator('#spin').click();page.locator('#home').click();page.wait_for_timeout(100)
+    page.locator('#wire').click();check('wire independent of plain',viewer()['plain'] and page.evaluate("ModelingKit.getObject('fl').material.wireframe"));page.locator('#wire').click()
+    page.locator('#plain').click();page.wait_for_timeout(100);check('grid restores original scene',not viewer()['plain'] and viewer()['gridVisible'] and not viewer()['shadowEnabled'] and not viewer()['shadowFloorVisible'] and not viewer()['lightCastShadow'] and viewer()['clearColor']=='1d2d3b')
+    page.locator('#spin').click();page.locator('#home').click();check('home stops spin',not viewer()['autoRotate']);page.wait_for_timeout(150)
     # select mesh using actual projected pixel and not tree
     xy=page.evaluate("ModelingKit.projectPart('fl')");page.mouse.click(*xy);page.wait_for_timeout(100);check('mesh click selects part',page.evaluate('ModelingKit.getSelected()')=='fl')
     page.screenshot(path=str(qa/'02-selected.png'))
@@ -47,7 +66,10 @@ with sync_playwright() as pw:
     # independent user photo uploads, not saved to server
     tiny=qa/'01-table.png';page.locator('#photos').set_input_files([str(tiny),str(qa/'04-fan.png')]);page.wait_for_function('ModelingKit.getState().references.length===2');page.locator('#next').click();page.locator('#overlayBtn').click();check('photo upload and overlay',page.locator('#overlay').is_visible());page.locator('#overlayBtn').click()
     for w,h in [(390,844),(844,390),(1280,637)]:
-        page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(150);check(f'layout {w}x{h}',page.evaluate('document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight && document.querySelector("#gl").clientHeight>50'));page.screenshot(path=str(qa/f'layout-{w}x{h}.png'))
+        page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(150);check(f'layout {w}x{h}',page.evaluate('document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight && document.querySelector("#gl").clientHeight>50'));
+        for button in ['#spin','#plain']:
+            r=page.locator(button).bounding_box(); check(f'{button} visible {w}x{h}',r is not None and r['x']>=0 and r['x']+r['width']<=w and r['y']>=0 and r['y']+r['height']<=h)
+        page.screenshot(path=str(qa/f'layout-{w}x{h}.png'))
     check('no JS exceptions',not errors);browser.close()
 (qa/'report.json').write_text(json.dumps({'checks':results,'diagnostics':diag,'errors':errors,'environment':('Chromium + Playwright with mock renderer; UI/geometry only, NOT WebGL validation' if mock else 'Chromium + Playwright, WebGL; '+url)},ensure_ascii=False,indent=2))
 print(json.dumps(results,ensure_ascii=False))

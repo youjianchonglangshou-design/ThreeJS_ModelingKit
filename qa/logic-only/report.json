@@ -1,5 +1,17 @@
 {
   "checks": [
+    "new buttons default off",
+    "auto orbit moves camera not model",
+    "auto orbit stops",
+    "fixed view stops spin",
+    "spin from fixed view enters orbit",
+    "manual canvas input stops spin",
+    "plain hides grid and enables shadow",
+    "plain keeps model and camera",
+    "plain and spin can coexist",
+    "wire independent of plain",
+    "grid restores original scene",
+    "home stops spin",
     "mesh click selects part",
     "XYZ numeric change",
     "stepper",
@@ -21,8 +33,14 @@
     "second model",
     "photo upload and overlay",
     "layout 390x844",
+    "#spin visible 390x844",
+    "#plain visible 390x844",
     "layout 844x390",
+    "#spin visible 844x390",
+    "#plain visible 844x390",
     "layout 1280x637",
+    "#spin visible 1280x637",
+    "#plain visible 1280x637",
     "no JS exceptions"
   ],
   "diagnostics": {
@@ -38,6 +56,16 @@
       "right": 1013,
       "bottom": 605,
       "left": 0
+    },
+    "viewer": {
+      "autoRotate": false,
+      "plain": false,
+      "view": "orbit",
+      "gridVisible": true,
+      "shadowEnabled": false,
+      "shadowFloorVisible": false,
+      "lightCastShadow": false,
+      "clearColor": "1d2d3b"
     }
   },
   "errors": [],

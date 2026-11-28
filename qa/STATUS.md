@@ -1,3 +1,15 @@
+# v0.1.0-alpha.4｜展示模式更新（部分驗收／開發預覽）
+
+- 變更：右下角工具列加入「自動旋轉」與「場景素面」。預設皆關閉；維持原版網格及相機，素面採椅子參考的暖灰背景與地面陰影設定。旋轉相機而非模型，手動選取、拖曳、固定視角、重置視角會停止；不改 JSON schema 或匯出資料。
+- 測試先行：新增開關測試在 alpha.3 原版因缺少按鈕而失敗，實作後重跑通過。
+- Node.js：原有 13 項核心回歸及 5 項 Playwright 搜尋測試通過。Three.js r152 的 classic script deprecation 提示為原有相依套件警告。
+- Chromium + Python Playwright：42 項 UI／真實 Three.js 幾何與狀態測試通過，使用 renderer 替身（非 WebGL 渲染），無 JS 例外。測試涵蓋新開關、視角、線框獨立性、匯出、復原、照片疊圖及桌機／手機視窗。按鈕矩形與無外層捲軸在 390×844、844×390、1280×637 驗證。報告：qa/logic-only/report.json。
+- 阻礙：Remote Desktop Commander 的所有裝置離線；內部 Chromium file:// 回報 ERR_BLOCKED_BY_ADMINISTRATOR，獨立 WebGL1/WebGL2 探針均無法取得 context。原始 Three.js renderer 初始化也失敗。未更改系統政策。
+- 未驗證：真正 WebGL 畫面、地面陰影像素、與椅子照片的視覺比對、Windows 真機、正式 GitHub Pages、實機手機。Node 版 browser-qa 已增加新功能測試，尚未在有 WebGL 的環境執行。不能視為正式驗收完成。MCP Worker 原始碼不在此次 ZIP 中，未更新或部署線上 MCP。
+- 覆蓋包僅包含此次變更檔及測試報告；使用原始工具包解壓目錄為根層，無需安裝新執行依賴。不含替身截圖，避免混淆真實渲染證據。
+
+---
+
 # v0.1.0-alpha.3｜遠端安全規則更新
 
 新增 REMOTE_DESKTOP_RULES.md，將原始六條終端操作限制逐條同步到 README、AI_RULES、SKILL；區分從零建模／大幅重建與普通修改。僅文件、版本標記更新，不修改模型、渲染、測試腳本或操作介面。歷史渲染驗收狀態不變；MCP 尚未部署。
