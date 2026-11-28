@@ -1,0 +1,45 @@
+{
+  "checks": [
+    "mesh click selects part",
+    "XYZ numeric change",
+    "stepper",
+    "slider sync",
+    "undo",
+    "redo",
+    "gizmo move",
+    "rotation rings",
+    "rotation degrees",
+    "gizmo scale",
+    "color edit",
+    "custom parameter",
+    "JSON roundtrip",
+    "GLB header and mesh nodes",
+    "GLTF embedded buffers",
+    "duplicate",
+    "delete",
+    "group",
+    "second model",
+    "photo upload and overlay",
+    "layout 390x844",
+    "layout 844x390",
+    "layout 1280x637",
+    "no JS exceptions"
+  ],
+  "diagnostics": {
+    "revision": "152",
+    "webgl2": false,
+    "triangles": 0,
+    "viewport": {
+      "x": 0,
+      "y": 103,
+      "width": 1013,
+      "height": 502,
+      "top": 103,
+      "right": 1013,
+      "bottom": 605,
+      "left": 0
+    }
+  },
+  "errors": [],
+  "environment": "Chromium + Playwright with mock renderer; UI/geometry only, NOT WebGL validation"
+}
