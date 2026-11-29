@@ -1,3 +1,16 @@
+# v0.1.0-alpha.6 | 多媒體輸出及 MCP 更新
+
+- Windows／Chrome Headless／Node.js v24.21.0／現有 Playwright，獨立測試環境、真實 WebGL2；預檢 12 triangles 與 RGBA [72,210,202,255]。
+- 原有核心 13 項、Playwright 搜尋 5 項、瀏覽器回歸 33 項通過（真實模型、視角、旋轉、場景、Gizmo、參數、JSON、GLB/GLTF、桌機／手機視窗）。
+- media-qa.cjs：21 項通過，file:// 720p PNG（透明/素面）、GIF（透明/素面、30 幀）、H.264 MP4（avc1/avcC、解碼、2 秒、旋轉）、WebM、取消、桌機/手機視窗和模型資料不變。
+- media-edge-qa.cjs：9 項通過，localhost 靜態 HTTP、舊截圖、4K 網格 PNG、展示與編輯狀態、MP4 透明禁用、H.264 WebCodecs 逐幀及強制 MediaRecorder H.264 備援。
+- 介面實際截圖檢視：1366×720、390×844、844×390；透明和素面 PNG 已目視檢查。使用工具包示例桌子，未改模型程式或 Three.js。
+- MCP v1.2.0：原 Worker SHA256 與上傳檔相同；19 項 Node Request/Response 測試通過（legacy/modern 初始化、6 工具、版本及可選 commit）。未直接部署 Cloudflare。
+- 限制：未測正式 GitHub Pages、Cloudflare 部署或手機實機；720p 影片/GIF 實測，4K 影片及長動畫全組合未測。瀏覽器無 H.264 時顯示錯誤，無 FFmpeg.wasm；即時備援可能掉幀。Python Playwright 未安裝，使用既有 Node Playwright 等效測試展示狀態，未執行 Python 專用測試。照片建模精度不在此次範圍。
+- 版本與測試：共用核心更新 alpha.6；未改遠端 GitHub／Cloudflare 或原 ZIP。QA 實際檔案另存證據 ZIP。
+
+---
+
 # v0.1.0-alpha.5｜成品展示模式（部分驗收／開發預覽）
 
 - 以 alpha.4 覆蓋版為基礎，僅新增右側中央成品展示／返回編輯切換與配套 CSS、JS、測試和文件。預設編輯模式；展示全視窗、收起頂部與右側編輯控制、底部狀態及選取輔助，暫時啟用素面和實體材質，返回時還原原編輯顯示設定，保留選取、模型參數及復原歷史；展示期間仍可旋轉、縮放、重置、截圖、場景切換。展示中的相機操作會保留，非模型修改。
